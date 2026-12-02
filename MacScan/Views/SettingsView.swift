@@ -104,6 +104,19 @@ struct GeneralSettingsView: View {
             } header: {
                 SettingsHeader(title: "Menu bar", symbol: "menubar.rectangle", color: .blue)
             }
+            Section {
+                Toggle("Check for updates automatically", isOn: $state.settings.checkForUpdates)
+                    .disabled(state.updates.isDeveloperBuild)
+                SettingsHint(state.updates.isDeveloperBuild
+                    ? "This copy was built on this Mac, so it doesn't look for updates by itself. Check for Updates still shows what's new."
+                    : "Once a day MacScan asks GitHub if there's a new version. Nothing about your Mac is sent. You choose when to install.")
+                LabeledContent("Version \(state.updates.currentVersion)") {
+                    Button("Check for Updates…") { state.updates.checkNow(); state.bringToFront() }
+                        .disabled(state.updates.isBusy)
+                }
+            } header: {
+                SettingsHeader(title: "Updates", symbol: "arrow.down.app.fill", color: .green)
+            }
 
             Section {
                 HStack {

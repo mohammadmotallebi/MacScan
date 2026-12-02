@@ -102,6 +102,7 @@ final class AppState {
             backgroundSettingsChanged(from: oldValue)
             if settings.showInMenuBar != oldValue.showInMenuBar { menuBarSettingChanged() }
             if settings.watchPermissions != oldValue.watchPermissions { updatePermissionWatch() }
+            if settings.checkForUpdates != oldValue.checkForUpdates { updates.startAutomaticChecks(enabled: settings.checkForUpdates) }
         }
     }
 
@@ -119,6 +120,7 @@ final class AppState {
     let battery = BatteryModel()
     let systemInfo = SystemInfoModel()
     let installer = InstallModel()
+    let updates = UpdateModel()
 
     // MARK: UI state
 
@@ -208,7 +210,13 @@ final class AppState {
         historySignalObserver = DistributedNotificationCenter.default().addObserver(forName: HistoryChangeSignal.name, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in self?.reloadHistory() }
         }
+        NotificationRouter.shared.openUpdate = { [weak self] in
+            guard let self else { return }
+            self.updates.showSheet = true
+            self.bringToFront()
+        }
         repairBackgroundAgentIfNeeded()
+        updates.startAutomaticChecks(enabled: settings.checkForUpdates)
         menuBar.update(visible: settings.showInMenuBar)
         updatePermissionWatch()
     }

@@ -64,6 +64,15 @@ MacScan is free and isn't notarized by Apple, so macOS blocks it the first time.
 On macOS 15 and newer, right-clicking the app and choosing Open no longer gets past this warning.
 If you prefer the Terminal: `xattr -dr com.apple.quarantine /Applications/MacScan.app`
 
+### Updates
+
+MacScan checks GitHub once a day for a new version (you can turn this off in **Settings › General**,
+or check any time with **MacScan › Check for Updates…**). Only GitHub's public release info is
+fetched; nothing about your Mac is sent. When there's a new version, a bar at the top of the window
+shows it. Click **See What's New**, then **Update Now**: MacScan downloads the disk image, checks it
+against the checksum GitHub keeps for the file, makes sure it holds a newer, intact MacScan, swaps it in
+(the old copy goes to the Trash) and restarts. Copies you built yourself don't update themselves.
+
 The downloads are ad-hoc signed: they carry no developer certificate, so macOS treats each new
 version as a new app. After an update, turn **Full Disk Access** on again for MacScan ([step 2](#2-grant-full-disk-access)),
 and allow Keychain access if it asks about your VirusTotal key. MacScan's own App integrity check
@@ -126,7 +135,7 @@ a result you've reviewed. It reappears if the file's contents change.
 
 | Tab | What you can change |
 | --- | --- |
-| General | Menu bar icon, max file size, skip symlinks, "executables only" for Applications scans, excluded paths |
+| General | Menu bar icon, automatic update checks, max file size, skip symlinks, "executables only" for Applications scans, excluded paths |
 | Engines | Turn engines on/off, paths to `clamscan`/`freshclam`/`yara`/`yarac`, ClamAV DB folder, YARA rules folder |
 | Background | Scheduled scan (daily or weekly, time, Full Check or Applications and Startup Items only), scan new downloads, notification status and test |
 | VirusTotal | Your API key (stored in the login Keychain), auto-lookup of flagged files |

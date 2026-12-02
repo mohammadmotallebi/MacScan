@@ -34,6 +34,10 @@ struct MacScanApp: App {
         }
         .commands {
             CommandGroup(replacing: .newItem) {}
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { state.updates.checkNow(); state.bringToFront() }
+                    .disabled(state.updates.isBusy)
+            }
             CommandMenu("Scan") {
                 Button("Full Check") { state.scanFullCheck() }
                     .keyboardShortcut("f", modifiers: [.command, .shift])

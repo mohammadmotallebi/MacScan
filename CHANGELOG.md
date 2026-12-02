@@ -2,6 +2,14 @@
 
 All notable changes to MacScan are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.2] - 2026-12-02
+
+### New
+- **Updates from inside the app**: MacScan checks GitHub once a day and shows a bar when a new version
+  is out. **Update Now** downloads it, checks it against GitHub's checksum, installs it and restarts.
+  Turn it off in Settings › General, or use **MacScan › Check for Updates…**.
+- The sidebar shows the version and a GitHub link at the bottom. Click the version to check for updates.
+
 ## [1.1] - 2026-12-02
 
 ### New
@@ -36,5 +44,6 @@ First public release.
 - Liquid Glass design.
 - Universal build (Apple Silicon and Intel).
 
+[1.2]: https://github.com/mohammadmotallebi/MacScan/releases/tag/v1.2
 [1.1]: https://github.com/mohammadmotallebi/MacScan/releases/tag/v1.1
 [1.0]: https://github.com/mohammadmotallebi/MacScan/releases/tag/v1.0

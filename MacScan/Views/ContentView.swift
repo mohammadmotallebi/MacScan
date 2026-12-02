@@ -43,6 +43,7 @@ struct ContentView: View {
                         .tag(AppSection.quarantine)
                 }
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) { SidebarFooter() }
             .navigationSplitViewColumnWidth(min: 170, ideal: 190, max: 240)
             .onChange(of: state.selectedSection) { _, newValue in
                 // Clicking empty sidebar space deselects; keep a section selected.
@@ -92,6 +93,7 @@ struct ContentView: View {
                 state.scan(urls: urls)
                 return true
             } isTargeted: { dropTargeted = $0 }
+            .safeAreaInset(edge: .top, spacing: 0) { UpdateBanner() }
             .overlay {
                 if dropTargeted {
                     DropOverlay(isScanning: state.selectedSection == .diskUsage ? state.diskUsage.isScanning : state.isScanning,
@@ -125,6 +127,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $state.showFreshclam) {
             FreshclamSheet()
+        }
+        .sheet(isPresented: Binding(get: { state.updates.showSheet }, set: { state.updates.showSheet = $0 })) {
+            UpdateSheet()
         }
         .confirmationDialog(
             "Move to Trash?",
@@ -227,5 +232,41 @@ struct DropOverlay: View {
         }
         .padding(24)
         .allowsHitTesting(false)
+    }
+}
+
+/// Bottom of the sidebar: the version (with a hint when an update is out) and a link to the GitHub page.
+private struct SidebarFooter: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let release = state.updates.release, !state.updates.isDeveloperBuild {
+                Button {
+                    state.updates.showSheet = true
+                } label: {
+                    Label("\(release.version.description) available", systemImage: "arrow.down.circle.fill")
+                        .foregroundStyle(.blue)
+                }
+                .buttonStyle(.plain)
+                .help("You have \(state.updates.currentVersion). Click to see what's new.")
+            } else {
+                Button("Version \(state.updates.currentVersion)") { state.updates.checkNow() }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .help("Check for updates")
+            }
+            Spacer(minLength: 0)
+            Link(destination: URL(string: "https://github.com/\(UpdateChecker.repo)")!) {
+                Image("GitHubMark")
+                    .resizable()
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(.secondary)
+            }
+            .help("MacScan on GitHub")
+        }
+        .font(.caption)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
     }
 }

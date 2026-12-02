@@ -22,6 +22,22 @@ enum PermissionAlert {
     }
 }
 
+/// Tells the user a new MacScan version is out. A click opens the update sheet.
+enum UpdateAlert {
+    static func post(version: String) async {
+        let content = UNMutableNotificationContent()
+        content.title = "MacScan \(version) is available"
+        content.body = "Click to see what's new and update."
+        content.userInfo = [sectionKey: "update"]
+        let request = UNNotificationRequest(identifier: "MacScan.update", content: content, trigger: nil)
+        do {
+            try await UNUserNotificationCenter.current().add(request)
+        } catch {
+            FileLogger.shared.warning("Could not post notification: \(error.localizedDescription)")
+        }
+    }
+}
+
 /// Delivers background-scan notifications through Notification Center. Used by the headless worker.
 struct UserNotifier: BackgroundNotifying {
     func notify(_ notification: BackgroundNotification) async {
@@ -83,6 +99,8 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     var openPrivacy: (() -> Void)?
     /// Set by `AppState`: opens the Battery section.
     var openBattery: (() -> Void)?
+    /// Set by `AppState`: shows the update sheet.
+    var openUpdate: (() -> Void)?
 
     func install() {
         UNUserNotificationCenter.current().delegate = self
@@ -99,6 +117,9 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
             return
         case "battery":
             await MainActor.run { NotificationRouter.shared.openBattery?() }
+            return
+        case "update":
+            await MainActor.run { NotificationRouter.shared.openUpdate?() }
             return
         default: break
         }

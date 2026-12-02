@@ -59,6 +59,8 @@ public struct ScanSettings: Codable, Hashable, Sendable {
     public var watchPermissions: Bool = true
     /// Alert when an app uses a lot of energy for a while on battery (launchd starts a check every 5 minutes).
     public var watchBattery: Bool = true
+    /// Look for a new MacScan version on GitHub once a day.
+    public var checkForUpdates: Bool = true
 
     public init() {}
 
@@ -109,6 +111,7 @@ public struct ScanSettings: Codable, Hashable, Sendable {
         watchNewApps = try c.decodeIfPresent(Bool.self, forKey: .watchNewApps) ?? d.watchNewApps
         watchBattery = try c.decodeIfPresent(Bool.self, forKey: .watchBattery) ?? d.watchBattery
         watchPermissions = try c.decodeIfPresent(Bool.self, forKey: .watchPermissions) ?? d.watchPermissions
+        checkForUpdates = try c.decodeIfPresent(Bool.self, forKey: .checkForUpdates) ?? d.checkForUpdates
     }
 }
 
