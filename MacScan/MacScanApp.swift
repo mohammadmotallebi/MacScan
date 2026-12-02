@@ -99,6 +99,12 @@ struct MacScanApp: App {
                 }
                 .keyboardShortcut("b", modifiers: [.command, .shift])
                 .disabled(state.battery.isChecking)
+                Button("Show System Information") {
+                    state.selectedSection = .system
+                    state.systemInfo.refresh()
+                }
+                .keyboardShortcut("m", modifiers: [.command, .shift])
+                .disabled(state.systemInfo.isChecking)
                 Divider()
                 Button("Cancel Scan") { state.cancelScan() }
                     .keyboardShortcut(".", modifiers: [.command])

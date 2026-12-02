@@ -2,6 +2,16 @@
 
 All notable changes to MacScan are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.1] - 2026-12-02
+
+### New
+- **System** section (⇧⌘M): your Mac, battery health and charger, storage, USB and Thunderbolt,
+  Wi-Fi, network, Bluetooth and displays in one place, with Copy Report.
+- **Drive speed test**: test how fast a USB or Thunderbolt drive really writes and reads, and see
+  whether the drive or the cable/port is the limit.
+- Warnings for a worn battery, a failing or almost full disk, weak Wi-Fi security, and drives stuck
+  at USB 2 speed.
+
 ## [1.0] - 2026-11-26
 
 First public release.
@@ -26,4 +36,5 @@ First public release.
 - Liquid Glass design.
 - Universal build (Apple Silicon and Intel).
 
+[1.1]: https://github.com/mohammadmotallebi/MacScan/releases/tag/v1.1
 [1.0]: https://github.com/mohammadmotallebi/MacScan/releases/tag/v1.0

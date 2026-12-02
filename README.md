@@ -31,6 +31,7 @@ MacScan is an **on-demand** malware scanner for your own Mac. By default it runs
 - **Security check**: shows whether macOS's own protections (SIP, Gatekeeper, FileVault, firewall, XProtect, updates, screen lock, sharing) are on, and looks for signs of tampering (hosts file, DNS, proxy, profiles, trusted certificates, sudo rules)
 - **Privacy permissions**: shows which apps can use your camera, microphone, screen and files, and points out the ones worth a look
 - **Network**: shows which programs are talking to other computers right now and which accept connections, and points out untrusted ones
+- **System**: your Mac, battery health, charger, storage, USB and Thunderbolt, Wi-Fi, network, Bluetooth and displays in one place, plus a **drive speed test**
 - **Quarantine**: move a flagged item into a locked folder instead of the Trash, and restore it exactly where it was
 - **Startup Items scan**: lists everything set to start automatically (launch agents and daemons, privileged helpers, shell startup files, plug-ins, cron) and flags risky ones
 - **Optional VirusTotal hash lookup** with *your own* API key. Only SHA-256 hashes are sent, files are never uploaded.
@@ -400,6 +401,26 @@ quits or slows anything.
 - macOS helpers count for the app that started them: Docker's virtual machine shows as Docker.
 - **Live** re-measures every 5 seconds while the section is open.
 - The header shows charge and whether the Mac is on battery. The home screen has a Battery card.
+
+### System
+
+**System** in the sidebar (⇧⌘M) shows your Mac's hardware and connections in one place. It only reads;
+nothing is changed and nothing goes online.
+
+- **This Mac**: model, chip, cores, memory, macOS version, running since. The serial number stays hidden
+  until you click Show.
+- **Battery & Charger**: condition, how much charge it holds compared to new, charge cycles, the charger's
+  watts and how much the Mac is drawing from it right now.
+- **Storage**: each disk's free space, file system and drive health (SMART).
+- **USB & Thunderbolt**: connected devices, hubs and their speeds. Drives have a **Test Speed** button:
+  MacScan writes a hidden test file (up to 1 GB, never more than half the free space), reads it back and
+  deletes it, skipping the Mac's cache. It then tells you whether the drive or the connection is the limit.
+- **Wi-Fi**: signal, security, channel and band, Wi-Fi standard, link speed. macOS hides the network name
+  from apps without Location access.
+- **Network**: local IP, router, DNS servers, and whether a VPN is on.
+- **Bluetooth** (connected devices and their battery) and **Displays**.
+- Warnings at the top for a worn battery, a failing or almost full disk, open/WEP/WPA Wi-Fi, and drives
+  running at USB 2 speed. **Copy Report** copies a plain-text summary without the serial number.
 
 ### Quarantine
 
