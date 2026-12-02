@@ -2,6 +2,15 @@
 
 All notable changes to MacScan are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.3] - 2026-12-02
+
+### New
+- **Drives** section (⇧⌘G): every disk with its partitions and volumes, format, free space and health.
+  Mount, unmount, eject, rename, and First Aid to check or repair a volume.
+- **Erase and partition external drives**: pick APFS, Mac OS Extended, ExFAT or FAT32, and GUID or MBR,
+  or split a drive into up to 4 parts. You type the drive's name to confirm. The startup disk and
+  internal disks can't be erased here.
+
 ## [1.2] - 2026-12-02
 
 ### New

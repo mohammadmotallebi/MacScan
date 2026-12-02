@@ -33,6 +33,8 @@ struct ContentView: View {
                         .tag(AppSection.uninstall)
                     SidebarRow(title: "Disk Usage", symbol: "chart.pie.fill", color: .orange)
                         .tag(AppSection.diskUsage)
+                    SidebarRow(title: "Drives", symbol: "externaldrive.fill", color: .mint)
+                        .tag(AppSection.drives)
                 }
                 Section("Records") {
                     SidebarRow(title: "History", symbol: "clock.fill", color: .gray)
@@ -58,6 +60,7 @@ struct ContentView: View {
                 case .history: HistoryView()
                 case .uninstall: UninstallView()
                 case .diskUsage: DiskUsageView()
+                case .drives: DrivesView()
                 case .security: SecurityView()
                 case .privacy: PrivacyView()
                 case .network: NetworkView()
@@ -88,7 +91,7 @@ struct ContentView: View {
                     return true
                 }
                 // These sections have nothing to drop onto.
-                if [.security, .privacy, .network, .battery, .system, .quarantine].contains(state.selectedSection) { return false }
+                if [.security, .privacy, .network, .battery, .system, .drives, .quarantine].contains(state.selectedSection) { return false }
                 guard !state.isScanning else { return false }
                 state.scan(urls: urls)
                 return true

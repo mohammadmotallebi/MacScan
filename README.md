@@ -32,6 +32,7 @@ MacScan is an **on-demand** malware scanner for your own Mac. By default it runs
 - **Privacy permissions**: shows which apps can use your camera, microphone, screen and files, and points out the ones worth a look
 - **Network**: shows which programs are talking to other computers right now and which accept connections, and points out untrusted ones
 - **System**: your Mac, battery health, charger, storage, USB and Thunderbolt, Wi-Fi, network, Bluetooth and displays in one place, plus a **drive speed test**
+- **Drives**: see disks and partitions; mount, eject, rename, First Aid, and erase or partition external drives
 - **Quarantine**: move a flagged item into a locked folder instead of the Trash, and restore it exactly where it was
 - **Startup Items scan**: lists everything set to start automatically (launch agents and daemons, privileged helpers, shell startup files, plug-ins, cron) and flags risky ones
 - **Optional VirusTotal hash lookup** with *your own* API key. Only SHA-256 hashes are sent, files are never uploaded.
@@ -430,6 +431,21 @@ nothing is changed and nothing goes online.
 - **Bluetooth** (connected devices and their battery) and **Displays**.
 - Warnings at the top for a worn battery, a failing or almost full disk, open/WEP/WPA Wi-Fi, and drives
   running at USB 2 speed. **Copy Report** copies a plain-text summary without the serial number.
+
+### Drives
+
+**Drives** in the sidebar (⇧⌘G) shows every disk with its partitions and volumes: format, size, free
+space, connection and health. It uses macOS's own `diskutil`, like Disk Utility.
+
+- **Eject** a drive, or **Mount**, **Unmount**, **Rename** and **Open** a volume from its ⋯ menu.
+- **First Aid: Check** looks for problems; **First Aid: Repair** fixes them. MacScan asks for your
+  password only if macOS needs it.
+- **Erase** an external drive: choose a name, a format (APFS, Mac OS Extended, ExFAT, FAT32) and a scheme
+  (GUID or MBR). Each choice has a short hint.
+- **Partition** an external drive into 1 to 4 parts with size sliders. The last part takes the rest.
+- To erase or partition you type the drive's name. Right before it runs, MacScan checks the drive again
+  and stops if it changed or was unplugged. The startup disk and internal disks are never erased here.
+- Disk images and macOS's hidden parts (Preboot, Recovery, VM) are hidden unless you turn them on.
 
 ### Quarantine
 

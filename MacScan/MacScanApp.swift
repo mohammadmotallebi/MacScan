@@ -73,6 +73,12 @@ struct MacScanApp: App {
                 }
                 .keyboardShortcut("d", modifiers: [.command, .shift])
                 .disabled(state.diskUsage.isScanning)
+                Button("Show Drives") {
+                    state.selectedSection = .drives
+                    state.drives.refresh()
+                }
+                .keyboardShortcut("g", modifiers: [.command, .shift])
+                .disabled(state.drives.isChecking)
                 Button("Check Security Settings") {
                     state.selectedSection = .security
                     state.security.refresh()

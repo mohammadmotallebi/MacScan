@@ -9,6 +9,7 @@ enum AppSection: Hashable {
     case history
     case uninstall
     case diskUsage
+    case drives
     case security
     case privacy
     case network
@@ -114,6 +115,7 @@ final class AppState {
     var history: [ScanSession] = []
     let uninstall = UninstallModel()
     let diskUsage = DiskUsageModel()
+    let drives = DrivesModel()
     let security = SecurityModel()
     let privacy = PrivacyModel()
     let network = NetworkModel()
