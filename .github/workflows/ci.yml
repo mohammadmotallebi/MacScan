@@ -27,7 +27,7 @@ jobs:
         # that need a local keychain. They run locally with `swift test`.
         run: >
           swift test --skip
-          "cancellationStopsClamscan|cancellationTerminatesChild|largestFoldersIsFastAndSkipsPackageInsides|selfSignedAppIsThreat|selfSignedExecutableIsThreat|waitsForAFileThatIsStillBeingWritten"
+          "cancellationStopsClamscan|cancellationTerminatesChild|largestFoldersIsFastAndSkipsPackageInsides|selfSignedAppIsThreat|selfSignedExecutableIsThreat|waitsForAFileThatIsStillBeingWritten|givesUpWaitingAtTheTimeout"
       - name: Build app (universal, unsigned)
         if: env.HAS_XCODE_27 == '1'
         run: |
