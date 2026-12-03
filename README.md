@@ -1,26 +1,27 @@
 <p align="center">
-  <img src="MacScan/Assets.xcassets/AppIcon.appiconset/icon_256x256.png" width="128" height="128" alt="MacScan icon">
+  <img src="Sorvik/Assets.xcassets/AppIcon.appiconset/icon_256x256.png" width="128" height="128" alt="Sorvik icon">
 </p>
 
-<h1 align="center">MacScan</h1>
+<h1 align="center">Sorvik</h1>
 
 <p align="center">
   <strong>A free, open-source malware scanner and security checkup for your Mac.</strong><br>
-  Runs only when you ask. Never deletes anything on its own.
+  Runs only when you ask. Never deletes anything on its own.<br>
+  <em>Formerly MacScan.</em>
 </p>
 
 <p align="center">
-  <a href="https://github.com/mohammadmotallebi/MacScan/releases/latest"><img src="https://img.shields.io/github/v/release/mohammadmotallebi/MacScan?label=download&color=2E7D32" alt="Latest release"></a>
+  <a href="https://github.com/mohammadmotallebi/Sorvik/releases/latest"><img src="https://img.shields.io/github/v/release/mohammadmotallebi/Sorvik?label=download&color=2E7D32" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/macOS-26%2B-1F4E79" alt="macOS 26+">
   <img src="https://img.shields.io/badge/Apple%20Silicon%20%7C%20Intel-universal-5C6BC0" alt="Universal">
-  <a href="https://github.com/mohammadmotallebi/MacScan/actions/workflows/ci.yml"><img src="https://github.com/mohammadmotallebi/MacScan/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/mohammadmotallebi/MacScan?color=lightgrey" alt="MIT License"></a>
+  <a href="https://github.com/mohammadmotallebi/Sorvik/actions/workflows/ci.yml"><img src="https://github.com/mohammadmotallebi/Sorvik/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/mohammadmotallebi/Sorvik?color=lightgrey" alt="MIT License"></a>
   <a href="https://buymeacoffee.com/mohamadmot5"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black" alt="Buy me a coffee"></a>
 </p>
 
 ---
 
-MacScan is an **on-demand** malware scanner for your own Mac. By default it runs only when you open it and press a scan button: no launch agents, daemons, login items, menu bar helpers or system extensions. When you quit MacScan, every scan and helper process stops. Scheduled scans and scanning new downloads are optional and off by default (see [Background scans](#background-scans)).
+Sorvik is an **on-demand** malware scanner for your own Mac. By default it runs only when you open it and press a scan button: no launch agents, daemons, login items, menu bar helpers or system extensions. When you quit Sorvik, every scan and helper process stops. Scheduled scans and scanning new downloads are optional and off by default (see [Background scans](#background-scans)).
 
 - **ClamAV** signature scanning (via Homebrew's `clamscan`)
 - **YARA** rules (via Homebrew's `yara`): a small sample macOS ruleset, your own rules, and **Apple's XProtect rules** that ship with macOS
@@ -33,15 +34,16 @@ MacScan is an **on-demand** malware scanner for your own Mac. By default it runs
 - **Network**: shows which programs are talking to other computers right now and which accept connections, and points out untrusted ones
 - **System**: your Mac, battery health, charger, storage, USB and Thunderbolt, Wi-Fi, network, Bluetooth and displays in one place, plus a **drive speed test**
 - **Drives**: see disks and partitions; mount, eject, rename, First Aid, and erase or partition external drives
+- **Archives**: look inside, extract and create ZIP, 7z, tar, gz and more, scan the files inside, and use "Extract with Sorvik" from Finder's right-click menu
 - **Quarantine**: move a flagged item into a locked folder instead of the Trash, and restore it exactly where it was
 - **Startup Items scan**: lists everything set to start automatically (launch agents and daemons, privileged helpers, shell startup files, plug-ins, cron) and flags risky ones
 - **Optional VirusTotal hash lookup** with *your own* API key. Only SHA-256 hashes are sent, files are never uploaded.
 - Results with severity filter, Reveal in Finder, Move to Trash (always asks first), Ignore
 - Scan history with JSON and CSV export
-- **Optional background scans**: a scheduled scan, and a scan of each new item in your Downloads folder, with a notification when something is found. macOS starts MacScan for each scan and MacScan exits afterwards, so nothing stays running.
+- **Optional background scans**: a scheduled scan, and a scan of each new item in your Downloads folder, with a notification when something is found. macOS starts Sorvik for each scan and Sorvik exits afterwards, so nothing stays running.
 - **Complete uninstaller**: removes an app together with its startup items, helpers, settings, caches, containers, logs and package-installed files, after you review a checklist. Everything goes to the Trash.
 
-MacScan **never deletes or moves anything on its own.**
+Sorvik **never deletes or moves anything on its own.**
 
 ---
 
@@ -50,40 +52,47 @@ MacScan **never deletes or moves anything on its own.**
 **Requirements:** macOS 26 Tahoe or newer, on an Apple Silicon or Intel Mac.
 [Homebrew](https://brew.sh) is optional, for the ClamAV and YARA engines.
 
-1. Download `MacScan-<version>.dmg` from the [Releases](../../releases/latest) page.
-2. Open the DMG and drag **MacScan** onto the **Applications** folder.
-3. Open MacScan from Applications. The first launch is blocked; see below.
+1. Download `Sorvik-<version>.dmg` from the [Releases](../../releases/latest) page.
+2. Open the DMG and drag **Sorvik** onto the **Applications** folder.
+3. Open Sorvik from Applications. The first launch is blocked; see below.
 
-### First launch: "Apple could not verify MacScan"
+### First launch: "Apple could not verify Sorvik"
 
-MacScan is free and isn't notarized by Apple, so macOS blocks it the first time. To allow it once:
+Sorvik is free and isn't notarized by Apple, so macOS blocks it the first time. To allow it once:
 
-1. Open MacScan and click **Done** (not "Move to Trash") on the warning.
+1. Open Sorvik and click **Done** (not "Move to Trash") on the warning.
 2. Open **System Settings › Privacy & Security** and scroll down to Security.
-3. Next to "MacScan was blocked…", click **Open Anyway** and confirm with your password or Touch ID.
+3. Next to "Sorvik was blocked…", click **Open Anyway** and confirm with your password or Touch ID.
 
 On macOS 15 and newer, right-clicking the app and choosing Open no longer gets past this warning.
-If you prefer the Terminal: `xattr -dr com.apple.quarantine /Applications/MacScan.app`
+If you prefer the Terminal: `xattr -dr com.apple.quarantine /Applications/Sorvik.app`
 
 ### Updates
 
-MacScan checks GitHub once a day for a new version (you can turn this off in **Settings › General**,
-or check any time with **MacScan › Check for Updates…**). Only GitHub's public release info is
+Sorvik checks GitHub once a day for a new version (you can turn this off in **Settings › General**,
+or check any time with **Sorvik › Check for Updates…**). Only GitHub's public release info is
 fetched; nothing about your Mac is sent. When there's a new version, a bar at the top of the window
-shows it. Click **See What's New**, then **Update Now**: MacScan downloads the disk image, checks it
-against the checksum GitHub keeps for the file, makes sure it holds a newer, intact MacScan, swaps it in
+shows it. Click **See What's New**, then **Update Now**: Sorvik downloads the disk image, checks it
+against the checksum GitHub keeps for the file, makes sure it holds a newer, intact Sorvik, swaps it in
 (the old copy goes to the Trash) and restarts. Copies you built yourself don't update themselves.
 
 The downloads are ad-hoc signed: they carry no developer certificate, so macOS treats each new
-version as a new app. After an update, turn **Full Disk Access** on again for MacScan ([step 2](#2-grant-full-disk-access)),
-and allow Keychain access if it asks about your VirusTotal key. MacScan's own App integrity check
+version as a new app. After an update, turn **Full Disk Access** on again for Sorvik ([step 2](#2-grant-full-disk-access)),
+and allow Keychain access if it asks about your VirusTotal key. Sorvik's own App integrity check
 lists itself as ad-hoc signed for the same reason. Don't trust a binary? Build it yourself from
 this source ([Build from source](#build-from-source)).
 
+### Coming from MacScan
+
+Sorvik was called MacScan up to version 1.3. Install Sorvik once by hand from the
+[Releases](../../releases/latest) page: MacScan's in-app update can't switch to the new name. On first
+launch Sorvik brings over your settings, scan history, quarantine, ClamAV database and VirusTotal key,
+replaces the old background agents, and moves the old MacScan app to the Trash.
+
 ### Uninstall
 
-Turn off any background scans in **Settings › Background** first, then quit MacScan and move
-`/Applications/MacScan.app` to the Trash. Its data lives in `~/Library/Application Support/MacScan`.
+Turn off any background scans in **Settings › Background** first, then quit Sorvik and move
+`/Applications/Sorvik.app` to the Trash. Its data lives in `~/Library/Application Support/Sorvik`.
 
 ## 1. Optional: install ClamAV and YARA
 
@@ -91,27 +100,27 @@ Turn off any background scans in **Settings › Background** first, then quit Ma
 brew install clamav yara
 ```
 
-You do **not** need to configure Homebrew's `freshclam.conf`. MacScan keeps its own database in
-`~/Library/Application Support/MacScan/ClamAV` and downloads it only when you click
+You do **not** need to configure Homebrew's `freshclam.conf`. Sorvik keeps its own database in
+`~/Library/Application Support/Sorvik/ClamAV` and downloads it only when you click
 **Update virus database** (about 300 MB the first time). If you already maintain a database at
-`/opt/homebrew/var/lib/clamav`, MacScan uses it automatically.
+`/opt/homebrew/var/lib/clamav`, Sorvik uses it automatically.
 
-MacScan looks for the tools in `/opt/homebrew/bin`, `/usr/local/bin` and `/opt/local/bin`. You can set
+Sorvik looks for the tools in `/opt/homebrew/bin`, `/usr/local/bin` and `/opt/local/bin`. You can set
 custom paths in **Settings › Engines**.
 
 ## 2. Grant Full Disk Access
 
-Without it, MacScan can still scan your Applications and most of your files, but macOS blocks
-protected locations (Mail, Messages, Safari, other apps' containers). When that happens MacScan lists
+Without it, Sorvik can still scan your Applications and most of your files, but macOS blocks
+protected locations (Mail, Messages, Safari, other apps' containers). When that happens Sorvik lists
 the unreadable paths and walks you through this:
 
 1. Open **System Settings › Privacy & Security › Full Disk Access**.
-   (MacScan's *Open System Settings* button goes straight there.)
-2. Click **+** and choose `/Applications/MacScan.app` (or drag it into the list).
+   (Sorvik's *Open System Settings* button goes straight there.)
+2. Click **+** and choose `/Applications/Sorvik.app` (or drag it into the list).
 3. Turn the switch **on**.
-4. **Quit and reopen** MacScan.
+4. **Quit and reopen** Sorvik.
 
-Child processes MacScan starts (`clamscan`, `yara`, `codesign`) inherit its access.
+Child processes Sorvik starts (`clamscan`, `yara`, `codesign`) inherit its access.
 For Desktop, Documents and Downloads, macOS may instead show a one-time consent prompt the first time you scan them.
 
 ## 3. First run
@@ -145,10 +154,10 @@ a result you've reviewed. It reappears if the file's contents change.
 
 ### YARA rules
 
-By default MacScan uses its bundled sample ruleset (Settings › Engines › *Show Sample Rules*).
+By default Sorvik uses its bundled sample ruleset (Settings › Engines › *Show Sample Rules*).
 These rules are deliberately small and heuristic, a starting point rather than a complete ruleset.
-Point MacScan at your own folder to use more rules. Every `.yar`/`.yara` file in it (recursively) is
-compiled together once per scan. MacScan reads two optional meta fields:
+Point Sorvik at your own folder to use more rules. Every `.yar`/`.yara` file in it (recursively) is
+compiled together once per scan. Sorvik reads two optional meta fields:
 
 ```yara
 rule Example {
@@ -166,7 +175,7 @@ rule Example {
 
 macOS keeps its own malware YARA rules up to date at
 `/Library/Apple/System/Library/CoreServices/XProtect.bundle/Contents/Resources/XProtect.yara`.
-MacScan reads that file in place, in its own namespace, alongside your rules. A match is reported as a
+Sorvik reads that file in place, in its own namespace, alongside your rules. A match is reported as a
 **Threat** ("Apple XProtect: MACOS.xxxxxxx"). You can turn it off in Settings › Engines.
 
 ### Signer checks
@@ -175,7 +184,7 @@ Every app, and every Mach-O file inside it, is classified as Apple-issued, ad-ho
 unsigned. "Self-signed" means the certificate doesn't chain to Apple (`anchor apple generic`). Legitimate
 developers don't ship that way; modified or cracked copies do, so it's reported as a **Threat**.
 
-MacScan also knows the Team IDs of a few well-known publishers (Google, Microsoft, Zoom, Slack, Docker,
+Sorvik also knows the Team IDs of a few well-known publishers (Google, Microsoft, Zoom, Slack, Docker,
 WhatsApp, Telegram, OpenAI, Valve, VideoLAN). An app that uses their bundle ID but is signed
 by anyone else is reported as impersonation. The list is in `KnownPublishers` (`CodeSigning.swift`). Only
 add Team IDs you've verified with `codesign -dv /Applications/<App>.app`.
@@ -191,7 +200,7 @@ and its only program is the browser's `app_mode_loader`. Anything else is judged
 
 ### Full Check
 
-**Full Check** (⇧⌘F) is one scan of everything MacScan can check without you choosing a folder:
+**Full Check** (⇧⌘F) is one scan of everything Sorvik can check without you choosing a folder:
 Applications, Startup Items, Running Processes and Browser Extensions. It also reads the macOS
 security settings (see Security check), the privacy permissions (see Privacy permissions) and takes a
 network snapshot (see Network). Your saved folders are not part of it; use **Scan Folders**.
@@ -208,7 +217,7 @@ Monitoring, camera, microphone, Automation, App Management, Developer Tools), se
 that got worse or whose finding changed (a new proxy, DNS server, certificate…), programs that now accept
 connections from other computers (not macOS's own), and checks that are fixed now. The first Full Check only saves a starting point. A cancelled check is not compared and not saved, and
 permissions are only compared when they could be read. The starting point is kept in
-`fullcheck-baseline.json` in MacScan's folder.
+`fullcheck-baseline.json` in Sorvik's folder.
 
 An app that is also running or set to start at login is listed once under Applications; the running
 program and the startup item keep their own rows in their areas. A Full Check takes as long as the
@@ -302,7 +311,7 @@ a warning or a fail, with one line on what it means and how to fix it:
 | FileVault disk encryption | off |
 | Firewall | off |
 | XProtect malware definitions | not updated for more than 60 days |
-| macOS updates | updates are waiting (as of macOS's last check; MacScan doesn't go online for this) |
+| macOS updates | updates are waiting (as of macOS's last check; Sorvik doesn't go online for this) |
 | Automatic security updates | checking, or installing Security Responses and system files, is turned off |
 | Password after sleep or screen saver | off, or a delay over 15 minutes |
 | Automatic login, Guest account | on |
@@ -320,7 +329,7 @@ your traffic:
 | Trusted certificates | a root certificate was added and marked as trusted. Ones from development tools (mkcert, Laravel Valet, Herd…) pass with a note; debugging proxies (Charles, mitmproxy…) don't |
 | Extra administrator rules | files in `/etc/sudoers.d`. Ones from development tools (Herd, Valet…) pass with a note |
 
-MacScan only reads these settings with the system's own status tools and never changes one; **Open Settings**
+Sorvik only reads these settings with the system's own status tools and never changes one; **Open Settings**
 takes you to the right pane. It needs no administrator password. A setting that can't be read is shown as
 unknown, never as a pass.
 
@@ -340,11 +349,11 @@ Denied apps are never marked. Homebrew/MacPorts builds and browser web-app short
 being ad-hoc signed. **Flagged only** hides everything else.
 
 When an app is no longer installed, its row has a **Remove…** button, and **Remove Leftovers…** removes
-all of them after you confirm. MacScan uses macOS's own `tccutil reset` for this. That tool refuses an app it
-can't find, so MacScan makes a tiny stand-in app with the same ID in its own folder, runs the reset, and
+all of them after you confirm. Sorvik uses macOS's own `tccutil reset` for this. That tool refuses an app it
+can't find, so Sorvik makes a tiny stand-in app with the same ID in its own folder, runs the reset, and
 deletes the stand-in again. Permissions of installed apps are never touched.
 
-MacScan needs Full Disk Access to read the list, because macOS keeps it private. It reads a private copy of
+Sorvik needs Full Disk Access to read the list, because macOS keeps it private. It reads a private copy of
 macOS's two permission databases and never edits them; **Open Settings** takes you to the right
 page. Location Services is not listed (macOS keeps it in a file only root can read).
 
@@ -364,7 +373,7 @@ macOS's own programs are hidden unless something about them is worth a look (**H
 MacPorts builds aren't marked for being ad-hoc signed. UDP ports open on all interfaces are listed but not
 marked; they are mostly local discovery such as Bonjour.
 
-MacScan never blocks or closes anything, and it doesn't look up host names, so the check never goes online.
+Sorvik never blocks or closes anything, and it doesn't look up host names, so the check never goes online.
 Without administrator rights only your own programs are visible.
 
 
@@ -373,7 +382,7 @@ Without administrator rights only your own programs are visible.
 **Install** in the sidebar (⇧⌘I) checks an app before it goes into Applications. Drop a `.dmg`, `.zip`,
 `.app` or `.pkg` onto it, choose one, or pick a recent download.
 
-1. MacScan opens it without running anything: disk images are mounted read-only and hidden, zips and
+1. Sorvik opens it without running anything: disk images are mounted read-only and hidden, zips and
    packages are unpacked into a temporary folder.
 2. Every app inside is scanned (ClamAV, YARA, signature, notarization, VirusTotal if set up). The card shows
    who signed it, whether macOS would allow it, the version, and what it carries inside (helpers that run as
@@ -383,11 +392,11 @@ Without administrator rights only your own programs are visible.
 4. **Install** (or **Replace**) copies it into /Applications after you agree. The old copy goes to the Trash.
    A running app must quit first. The password is asked only when needed. The download flag stays on, so
    Gatekeeper still checks the app when it first opens. Flagged apps need **Install Anyway…** and a second yes.
-5. For a `.pkg`, MacScan shows its signature and its install scripts (they run as administrator) and flags
+5. For a `.pkg`, Sorvik shows its signature and its install scripts (they run as administrator) and flags
    scripts that download things or add startup items. **Open in Installer** hands it to Apple's Installer;
-   MacScan never runs a package itself.
+   Sorvik never runs a package itself.
 
-The check is saved to History as "Install check: <file>". Afterwards MacScan can move the installer to the Trash.
+The check is saved to History as "Install check: <file>". Afterwards Sorvik can move the installer to the Trash.
 
 ### Disk Usage
 
@@ -398,7 +407,7 @@ whole selection. System and standard folders (Downloads, Documents, …) are nev
 
 ### Battery
 
-**Battery** in the sidebar (⇧⌘B) shows which apps and services use energy. MacScan only looks; it never
+**Battery** in the sidebar (⇧⌘B) shows which apps and services use energy. Sorvik only looks; it never
 quits or slows anything.
 
 - **Using energy now**: Activity Monitor's energy number, measured over 2 seconds. An app's helpers count
@@ -423,7 +432,7 @@ nothing is changed and nothing goes online.
   watts and how much the Mac is drawing from it right now.
 - **Storage**: each disk's free space, file system and drive health (SMART).
 - **USB & Thunderbolt**: connected devices, hubs and their speeds. Drives have a **Test Speed** button:
-  MacScan writes a hidden test file (up to 1 GB, never more than half the free space), reads it back and
+  Sorvik writes a hidden test file (up to 1 GB, never more than half the free space), reads it back and
   deletes it, skipping the Mac's cache. It then tells you whether the drive or the connection is the limit.
 - **Wi-Fi**: signal, security, channel and band, Wi-Fi standard, link speed. macOS hides the network name
   from apps without Location access.
@@ -438,19 +447,34 @@ nothing is changed and nothing goes online.
 space, connection and health. It uses macOS's own `diskutil`, like Disk Utility.
 
 - **Eject** a drive, or **Mount**, **Unmount**, **Rename** and **Open** a volume from its ⋯ menu.
-- **First Aid: Check** looks for problems; **First Aid: Repair** fixes them. MacScan asks for your
+- **First Aid: Check** looks for problems; **First Aid: Repair** fixes them. Sorvik asks for your
   password only if macOS needs it.
 - **Erase** an external drive: choose a name, a format (APFS, Mac OS Extended, ExFAT, FAT32) and a scheme
   (GUID or MBR). Each choice has a short hint.
 - **Partition** an external drive into 1 to 4 parts with size sliders. The last part takes the rest.
-- To erase or partition you type the drive's name. Right before it runs, MacScan checks the drive again
+- To erase or partition you type the drive's name. Right before it runs, Sorvik checks the drive again
   and stops if it changed or was unplugged. The startup disk and internal disks are never erased here.
 - Disk images and macOS's hidden parts (Preboot, Recovery, VM) are hidden unless you turn them on.
+
+### Archives
+
+**Archives** in the sidebar (⇧⌘A) opens compressed files and makes new ones. It uses the tools that come
+with macOS; install 7-Zip (`brew install sevenzip`) for password 7z and RAR, and `zstd` or `lz4` for those.
+
+- **Open & Extract**: see what's inside before extracting, then extract all or just the files you pick.
+  Sorvik warns about unsafe paths (skipped), links that point outside, zip bombs, and apps or scripts inside.
+  Extracted files keep the archive's download mark, so macOS still checks apps from it.
+- **Create**: make a ZIP (with an optional password), 7z or tar file.
+- **Scan inside**: pick files and choose **Scan Selected**, or **Scan Contents** for the whole archive. A temp
+  copy is scanned and then deleted, and the results point at the archive itself.
+- A normal scan already looks inside ZIP, 7z and tar files. Archives with a password show as a warning, and
+  archives over the size limit in Settings show as "Too big to check", with **Open in Archives**.
+- In Finder, right-click files and choose **Services › Extract with Sorvik** or **Compress with Sorvik**.
 
 ### Quarantine
 
 Every scan result has **Quarantine…** next to **Move to Trash…**. After you confirm, the item is moved into
-MacScan's quarantine folder and locked (all permissions removed), so it can't run, be opened or be indexed.
+Sorvik's quarantine folder and locked (all permissions removed), so it can't run, be opened or be indexed.
 
 The **Quarantine** section in the sidebar lists what is there, with where it came from, why it was flagged
 and its SHA-256. From there you can:
@@ -458,7 +482,7 @@ and its SHA-256. From there you can:
   something that has since appeared at that path.
 - **Delete Permanently…** one item, or **Delete All…**. This asks first and can't be undone.
 
-MacScan never quarantines, restores or deletes anything by itself. System locations can't be quarantined, and
+Sorvik never quarantines, restores or deletes anything by itself. System locations can't be quarantined, and
 items owned by another user or protected by macOS are refused with an explanation. Scans skip the quarantine
 folder.
 
@@ -467,7 +491,7 @@ folder.
 **Uninstall** in the sidebar (⇧⌘U), or **Uninstall App…** on any scan result inside an app:
 
 1. Pick an app from the list, choose one, or drop a `.app` onto the window.
-2. MacScan lists everything that belongs to it, grouped by type, with sizes:
+2. Sorvik lists everything that belongs to it, grouped by type, with sizes:
    - the app bundle
    - LaunchAgents/LaunchDaemons that are named after the app, declare it as owner, or start a program inside it
    - privileged helpers those items start
@@ -482,14 +506,14 @@ folder.
 3. Untick anything you want to keep. Items shared with the same developer's other apps (e.g. a common
    updater) are marked **shared?** and are *not* ticked by default. Then click **Uninstall…** and confirm.
 
-MacScan then:
+Sorvik then:
 - quits the app
 - stops **and unregisters** its background items (`launchctl bootout`, by plist and by label, which also
   covers helpers embedded in the bundle)
 - moves the selected items to the **Trash**
 - forgets its installer receipts
 
-System-owned items need your administrator password: macOS asks once for all of them. Those items also go to your Trash, but without Finder's "Put Back". Nothing is permanently deleted until you empty the Trash. Apps that are part of macOS, protected by SIP, or MacScan itself can't be uninstalled.
+System-owned items need your administrator password: macOS asks once for all of them. Those items also go to your Trash, but without Finder's "Put Back". Nothing is permanently deleted until you empty the Trash. Apps that are part of macOS, protected by SIP, or Sorvik itself can't be uninstalled.
 
 **Trash vs. permanent:** macOS keeps listing an app's background items in System Settings › General ›
 Login Items & Extensions **while the app is still in the Trash**. To make them disappear:
@@ -504,7 +528,7 @@ no app with that ID. Apple's items, helpers of installed apps and tool caches ar
 its files, the same as **Already Removed App…** (where you can also type a bundle ID or name yourself).
 Check each item before removing it.
 
-Whatever the list says, MacScan refuses to remove top-level or system locations (`/Applications`, `/Library`,
+Whatever the list says, Sorvik refuses to remove top-level or system locations (`/Applications`, `/Library`,
 `~/Library/…` roots, `/System`, `/usr`, …).
 
 ### Background scans
@@ -518,7 +542,7 @@ The two live-protection watchers below are on by default.
 - **Alert on new startup items** (on by default) runs a Startup Items scan whenever something changes in
   `~/Library/LaunchAgents`, `/Library/LaunchAgents` or `/Library/LaunchDaemons`, and tells you about items
   that are new or changed since the last check ("New startup item: com.foo.updater", with what it runs or
-  who signed it). MacScan's own agents don't count. Scans that find nothing new aren't saved.
+  who signed it). Sorvik's own agents don't count. Scans that find nothing new aren't saved.
 - **Scan new apps** (on by default) scans apps that arrive in `/Applications` or `~/Applications` once
   they stop changing. You only get a notification when something is flagged. The apps already there when
   it's turned on are marked as seen (`apps-seen-*.json`).
@@ -530,15 +554,15 @@ The two live-protection watchers below are on by default.
   wait until they are complete.
 
 **Status.** The top of *Settings › Background* shows each agent: Active, Off or Not loaded (with a Fix
-button that reinstalls MacScan's own agent), when it last ran and what it found ("Nothing new", "Scanned
+button that reinstalls Sorvik's own agent), when it last ran and what it found ("Nothing new", "Scanned
 Zoom.app: no issues"), when the scheduled scan runs next, and an Open button for the last saved scan.
 Every run is noted in `background-status.json`, including quiet ones that aren't kept in History.
 
-How it works: MacScan installs its own per-user launch agents in `~/Library/LaunchAgents`
-(`com.local.MacScan.scheduled-scan.plist`, `com.local.MacScan.downloads-watcher.plist`,
-`com.local.MacScan.startup-watcher.plist`, `com.local.MacScan.apps-watcher.plist`). launchd starts the
-MacScan executable in a headless mode (`--macscan-background-scan`) when a scan is due, and it exits when
-the scan ends. No MacScan process stays running in between. Turning an option off unloads and deletes
+How it works: Sorvik installs its own per-user launch agents in `~/Library/LaunchAgents`
+(`com.local.Sorvik.scheduled-scan.plist`, `com.local.Sorvik.downloads-watcher.plist`,
+`com.local.Sorvik.startup-watcher.plist`, `com.local.Sorvik.apps-watcher.plist`). launchd starts the
+Sorvik executable in a headless mode (`--sorvik-background-scan`) when a scan is due, and it exits when
+the scan ends. No Sorvik process stays running in between. Turning an option off unloads and deletes
 its agent.
 
 - Every background scan is saved in History, marked *Scheduled* or *New downloads*. Of the background
@@ -552,55 +576,55 @@ its agent.
 - Background scans never run as administrator and never move or delete anything.
 - Scheduled scans run while you're logged in. A scan missed while the Mac was asleep runs after it wakes;
   one missed while the Mac was off or you were logged out is skipped.
-- While an option is on, MacScan appears in System Settings › General › Login Items and in its own
-  Startup Items scan (labelled as MacScan's own agent).
+- While an option is on, Sorvik appears in System Settings › General › Login Items and in its own
+  Startup Items scan (labelled as Sorvik's own agent).
 
 **New permissions.** *Settings › Background › "Tell me when an app gets a sensitive permission"* is on by
-default. While MacScan runs (it stays in the menu bar), it reads the permission list every 5 minutes and
+default. While Sorvik runs (it stays in the menu bar), it reads the permission list every 5 minutes and
 sends a notification when an app gets the camera, microphone, screen recording, Accessibility, Input
 Monitoring or Full Disk Access, e.g. "Zoom can now use your camera". Click it to open Privacy. The first read
 only saves a starting point (`permission-watch.json`). It needs Full Disk Access and only reads the list.
-- The agents point at the copy of MacScan that turned them on. If you move the app, open it once and
-  MacScan repairs them.
+- The agents point at the copy of Sorvik that turned them on. If you move the app, open it once and
+  Sorvik repairs them.
 
 ### Menu bar icon
 
-On by default. Turn it off in Settings › General › *Show MacScan in the menu bar*; then closing
-the window quits MacScan as before.
+On by default. Turn it off in Settings › General › *Show Sorvik in the menu bar*; then closing
+the window quits Sorvik as before.
 
-- The icon is a one-color version of MacScan's icon (a shield with a bug). A small mark in its corner
+- The icon is a one-color version of Sorvik's icon (a shield with a bug). A small mark in its corner
   shows the last Full Check: none when nothing needs attention, an "!" for warnings, settings that
   are off, risky permissions or new changes, a filled "!" for threats, and "…" while a scan runs.
 - Its menu shows the last result in plain words (click it to open that result), and can start a
-  Full Check, check security settings or network activity, open MacScan or its settings, and quit.
-- While it's on, closing the window keeps MacScan running in the menu bar without a Dock icon.
-  Only *Quit MacScan* (in that menu, or ⌘Q) closes it. A background scan that finishes updates the icon.
+  Full Check, check security settings or network activity, open Sorvik or its settings, and quit.
+- While it's on, closing the window keeps Sorvik running in the menu bar without a Dock icon.
+  Only *Quit Sorvik* (in that menu, or ⌘Q) closes it. A background scan that finishes updates the icon.
 
 ### VirusTotal
 
-Free keys allow 4 lookups per minute and 500 per day, so MacScan spaces requests 15 s apart.
+Free keys allow 4 lookups per minute and 500 per day, so Sorvik spaces requests 15 s apart.
 By default nothing is looked up automatically. Use the per-result *Look Up Hash on VirusTotal* action,
 or turn on auto-lookup for flagged files only.
 
-## Where MacScan keeps things
+## Where Sorvik keeps things
 
 | What | Where |
 | --- | --- |
-| Log | `~/Library/Logs/MacScan/MacScan.log` (rotated at 5 MB) |
-| Scan history (JSON, last 100 scans) | `~/Library/Application Support/MacScan/History/` |
-| Ignore list | `~/Library/Application Support/MacScan/ignored.json` |
-| Downloads already seen (only with "Scan new downloads") | `~/Library/Application Support/MacScan/downloads-seen.json` |
-| Quarantined items | `~/Library/Application Support/MacScan/Quarantine/` |
-| Startup items of the last scan (to report changes) | `~/Library/Application Support/MacScan/startup-baseline.json` |
-| Browser extensions of the last scan (to report changes) | `~/Library/Application Support/MacScan/extensions-baseline.json` |
-| Launch agents (only while background scans are on) | `~/Library/LaunchAgents/com.local.MacScan.*.plist` |
-| ClamAV database + `freshclam.conf` | `~/Library/Application Support/MacScan/` |
-| Settings and folder list | `defaults read com.local.MacScan` |
-| VirusTotal key | Login Keychain, service `MacScan.VirusTotal` |
+| Log | `~/Library/Logs/Sorvik/Sorvik.log` (rotated at 5 MB) |
+| Scan history (JSON, last 100 scans) | `~/Library/Application Support/Sorvik/History/` |
+| Ignore list | `~/Library/Application Support/Sorvik/ignored.json` |
+| Downloads already seen (only with "Scan new downloads") | `~/Library/Application Support/Sorvik/downloads-seen.json` |
+| Quarantined items | `~/Library/Application Support/Sorvik/Quarantine/` |
+| Startup items of the last scan (to report changes) | `~/Library/Application Support/Sorvik/startup-baseline.json` |
+| Browser extensions of the last scan (to report changes) | `~/Library/Application Support/Sorvik/extensions-baseline.json` |
+| Launch agents (only while background scans are on) | `~/Library/LaunchAgents/com.local.Sorvik.*.plist` |
+| ClamAV database + `freshclam.conf` | `~/Library/Application Support/Sorvik/` |
+| Settings and folder list | `defaults read com.local.Sorvik` |
+| VirusTotal key | Login Keychain, service `Sorvik.VirusTotal` |
 
-**Uninstall:** delete `MacScan.app`, the two folders above, run
-`defaults delete com.local.MacScan`, and remove the `MacScan.VirusTotal` Keychain item.
-If background scans are on, turn them off in *Settings › Background* first so MacScan removes its launch
+**Uninstall:** delete `Sorvik.app`, the two folders above, run
+`defaults delete com.local.Sorvik`, and remove the `Sorvik.VirusTotal` Keychain item.
+If background scans are on, turn them off in *Settings › Background* first so Sorvik removes its launch
 agents. Otherwise there is nothing else to remove.
 
 ---
@@ -612,26 +636,26 @@ agents. Otherwise there is nothing else to remove.
 Requirements: macOS 26 and Xcode 27 or newer (the menu bar code uses the macOS 27 SDK).
 See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-1. Open `MacScan.xcodeproj` in Xcode.
-2. Select the **MacScan** target › **Signing & Capabilities**.
+1. Open `Sorvik.xcodeproj` in Xcode.
+2. Select the **Sorvik** target › **Signing & Capabilities**.
 3. Keep **Automatically manage signing** on and choose your **Personal Team** under *Team*.
-4. If Xcode says the bundle identifier is unavailable, change `com.local.MacScan` to something unique,
-   e.g. `com.<yourname>.MacScan`.
+4. If Xcode says the bundle identifier is unavailable, change `com.local.Sorvik` to something unique,
+   e.g. `com.<yourname>.Sorvik`.
 5. Press **⌘R** to build and run.
 
-MacScan uses **no App Sandbox and no restricted entitlements** (only the Hardened Runtime), so a free
+Sorvik uses **no App Sandbox and no restricted entitlements** (only the Hardened Runtime), so a free
 personal team is enough.
 
 #### Install your build in /Applications
 
 Full Disk Access is granted per app, and the copy Xcode runs lives deep inside DerivedData. To get a
-stable copy, use **Product › Show Build Folder in Finder** › `Products/Debug/MacScan.app` and drag it to
+stable copy, use **Product › Show Build Folder in Finder** › `Products/Debug/Sorvik.app` and drag it to
 `/Applications`. Or build Release from the command line:
 
 ```sh
-xcodebuild -project MacScan.xcodeproj -scheme MacScan -configuration Release \
+xcodebuild -project Sorvik.xcodeproj -scheme Sorvik -configuration Release \
   -derivedDataPath build DEVELOPMENT_TEAM=<YOUR_TEAM_ID> build
-cp -R build/Build/Products/Release/MacScan.app /Applications/
+cp -R build/Build/Products/Release/Sorvik.app /Applications/
 ```
 
 (Your team ID is shown in Xcode › Settings › Accounts, or in the *Team* field of the project.)
@@ -642,7 +666,7 @@ same app, and Full Disk Access and the Keychain item keep working.
 ### Release builds
 
 ```sh
-scripts/release.sh   # universal Release build, ad-hoc signed, Hardened Runtime → build/MacScan-<version>.dmg
+scripts/release.sh   # universal Release build, ad-hoc signed, Hardened Runtime → build/Sorvik-<version>.dmg
 ```
 
 With `DEVELOPER_ID=<identity>` it signs with a Developer ID certificate instead, and with
@@ -652,15 +676,15 @@ With `DEVELOPER_ID=<identity>` it signs with a Developer ID certificate instead,
 ### Project layout
 
 ```
-MacScan.xcodeproj
-MacScan/                      SwiftUI app (thin UI layer)
-  MacScanApp.swift            Window + Settings scenes; kills child processes on quit
+Sorvik.xcodeproj
+Sorvik/                      SwiftUI app (thin UI layer)
+  SorvikApp.swift            Window + Settings scenes; kills child processes on quit
   AppState.swift              @Observable state, user actions (scan, trash, ignore, export…)
   BackgroundNotifications.swift  Notification Center delivery and click handling for background scans
   Views/                      Main screen, results, history, settings, sheets
-Config/MacScan.entitlements   App Sandbox explicitly OFF
-Packages/MacScanCore/         All scanning logic (Swift package, testable with `swift test`)
-  Sources/MacScanCore/
+Config/Sorvik.entitlements   App Sandbox explicitly OFF
+Packages/SorvikCore/         All scanning logic (Swift package, testable with `swift test`)
+  Sources/SorvikCore/
     Engines/                  ScanEngine protocol, ClamAV, YARA (+XProtect), AppIntegrity, VirusTotal, CodeSigning/KnownPublishers
     Security/                 SecurityPosture (status of macOS's own protections)
     Privacy/                  PrivacyAudit (which apps have which privacy permissions)
@@ -672,17 +696,17 @@ Packages/MacScanCore/         All scanning logic (Swift package, testable with `
     Export/                   JSON / CSV export
     Uninstall/                InstalledApp, LeftoverFinder (what belongs to an app), Uninstaller (quit, bootout, Trash, admin step)
     Resources/SampleRules/    Bundled YARA rules
-  Tests/MacScanCoreTests/     Swift Testing unit tests
+  Tests/SorvikCoreTests/     Swift Testing unit tests
 ```
 
 ### Running the tests
 
 ```sh
-cd Packages/MacScanCore
+cd Packages/SorvikCore
 swift test
 ```
 
-Or select the **MacScanCore** scheme in Xcode and press **⌘U**.
+Or select the **SorvikCore** scheme in Xcode and press **⌘U**.
 
 - ClamAV tests use the **EICAR** test string against a tiny generated signature database, so they
   don't need the official download. An extra test also checks EICAR against the official database
@@ -691,15 +715,15 @@ Or select the **MacScanCore** scheme in Xcode and press **⌘U**.
 - Signer tests create a throwaway self-signed identity in a private temporary keychain (never added to
   your keychain search list).
 - Opt-in smoke tests against your real system (read-only):
-  `MACSCAN_REAL_PROBE=/tmp/probe.txt swift test --filter realApplicationsProbe`
-  `MACSCAN_STARTUP_PROBE=/tmp/startup.txt swift test --filter realStartupItemsProbe`
-  `MACSCAN_UNINSTALL_PROBE=/Applications/Foo.app swift test --filter realUninstallProbe` (lists, never removes)
+  `SORVIK_REAL_PROBE=/tmp/probe.txt swift test --filter realApplicationsProbe`
+  `SORVIK_STARTUP_PROBE=/tmp/startup.txt swift test --filter realStartupItemsProbe`
+  `SORVIK_UNINSTALL_PROBE=/Applications/Foo.app swift test --filter realUninstallProbe` (lists, never removes)
 - Uninstall tests use a fake Trash and run the "admin" script as you (no password), so they never touch
   your real Trash or system.
 
 ### Adding an engine
 
-Conform to `ScanEngine` (`Packages/MacScanCore/Sources/MacScanCore/Engines/ScanEngine.swift`):
+Conform to `ScanEngine` (`Packages/SorvikCore/Sources/SorvikCore/Engines/ScanEngine.swift`):
 
 ```swift
 public protocol ScanEngine: Sendable {
@@ -735,9 +759,9 @@ add a case to `EngineID` and register the engine in `EngineFactory.makeEngines`.
 - `clamscan` loads the full signature database into memory (≈1 GB+) for the duration of a scan.
 - `codesign --deep` on very large apps (e.g. Xcode) can take minutes.
 
-## Support MacScan
+## Support Sorvik
 
-MacScan is free and open source, built in my spare time. If it helped you keep your Mac clean,
+Sorvik is free and open source, built in my spare time. If it helped you keep your Mac clean,
 you can buy me a coffee. It helps me keep improving it. Thank you! ☕
 
 <a href="https://buymeacoffee.com/mohamadmot5"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="48"></a>
@@ -750,10 +774,10 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-MacScan is released under the [MIT License](LICENSE).
+Sorvik is released under the [MIT License](LICENSE).
 
 ## Credits
 
-- [ClamAV](https://www.clamav.net) and [YARA](https://virustotal.github.io/yara/) are separate tools you install with Homebrew; MacScan runs them, it doesn't include them.
+- [ClamAV](https://www.clamav.net) and [YARA](https://virustotal.github.io/yara/) are separate tools you install with Homebrew; Sorvik runs them, it doesn't include them.
 - XProtect rules belong to Apple and are read from your own macOS installation.
 - App icon: "Security Antivirus" from SVG Repo, CC0 (public domain); see `Config/AppIcon/README.md`.

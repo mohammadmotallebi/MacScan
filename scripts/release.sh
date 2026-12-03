@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds build/MacScan-<version>.dmg for distribution: a universal (Apple Silicon + Intel) Release
+# Builds build/Sorvik-<version>.dmg for distribution: a universal (Apple Silicon + Intel) Release
 # build with the Hardened Runtime and a /Applications shortcut.
 #
 # Usage:
@@ -14,18 +14,18 @@ cd "$(dirname "$0")/.."
 
 IDENTITY="${DEVELOPER_ID:--}"
 DERIVED=build/release
-APP="$DERIVED/Build/Products/Release/MacScan.app"
+APP="$DERIVED/Build/Products/Release/Sorvik.app"
 
 die() { echo "error: $*" >&2; exit 1; }
 
 # --- Build (unsigned), then sign ourselves -----------------------------------------------------
-xcodebuild -project MacScan.xcodeproj -scheme MacScan -configuration Release \
+xcodebuild -project Sorvik.xcodeproj -scheme Sorvik -configuration Release \
   -derivedDataPath "$DERIVED" ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
   clean build | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
 [[ -d "$APP" ]] || die "build failed"
 
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist")"
-DMG="build/MacScan-$VERSION.dmg"
+DMG="build/Sorvik-$VERSION.dmg"
 
 TIMESTAMP=(--timestamp)
 [[ "$IDENTITY" == "-" ]] && TIMESTAMP=() # ad-hoc signatures can't carry a secure timestamp
@@ -35,17 +35,17 @@ find "$APP/Contents" -depth -name "*.bundle" -print0 | while IFS= read -r -d '' 
   codesign --force --sign "$IDENTITY" "${TIMESTAMP[@]+"${TIMESTAMP[@]}"}" "$bundle"
 done
 codesign --force --sign "$IDENTITY" --options runtime "${TIMESTAMP[@]+"${TIMESTAMP[@]}"}" \
-  --entitlements Config/MacScan.entitlements "$APP"
+  --entitlements Config/Sorvik.entitlements "$APP"
 codesign --verify --deep --strict --verbose=2 "$APP"
-echo "Built $APP $VERSION ($(lipo -archs "$APP/Contents/MacOS/MacScan")), signed with $IDENTITY"
+echo "Built $APP $VERSION ($(lipo -archs "$APP/Contents/MacOS/Sorvik")), signed with $IDENTITY"
 
 # --- DMG ---------------------------------------------------------------------------------------
 STAGING="$(mktemp -d)"
 trap 'rm -rf "$STAGING"' EXIT
-ditto "$APP" "$STAGING/MacScan.app"
+ditto "$APP" "$STAGING/Sorvik.app"
 ln -s /Applications "$STAGING/Applications"
 rm -f "$DMG"
-hdiutil create -volname "MacScan $VERSION" -srcfolder "$STAGING" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
+hdiutil create -volname "Sorvik $VERSION" -srcfolder "$STAGING" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
 [[ "$IDENTITY" != "-" ]] && codesign --force --sign "$IDENTITY" --timestamp "$DMG"
 
 # --- Notarize (only with a Developer ID and a notary profile) ----------------------------------

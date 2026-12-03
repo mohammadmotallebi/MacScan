@@ -1,11 +1,10 @@
 # App icon
 
-- Source: "Security Antivirus" from SVG Repo — https://www.svgrepo.com/svg/260804/security-antivirus
-- License: CC0 (public domain), https://www.svgrepo.com/page/licensing/#CC0
-- The PNGs in `MacScan/Assets.xcassets/AppIcon.appiconset` are rendered from this SVG on a light rounded-square
-  background by `render.swift`:
+A shield holding calm water: a sheltered bay ("vik"), kept safe. Drawn in code by `render-sorvik.swift`,
+no outside artwork. To change it, edit the colors or shapes there and render again:
 
 ```sh
-swiftc -O render.swift -o /tmp/render
-/tmp/render security-antivirus.svg ../../MacScan/Assets.xcassets/AppIcon.appiconset --background
+swiftc -O render-sorvik.swift -o /tmp/render-sorvik
+/tmp/render-sorvik ../../Sorvik/Assets.xcassets/AppIcon.appiconset
+/tmp/render-sorvik /tmp/icon-preview --preview   # preview-512/64/32.png only
 ```

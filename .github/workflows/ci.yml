@@ -11,18 +11,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
-        # The app needs Xcode 27 (macOS 27 SDK); MacScanCore builds with Xcode 26 too.
+        # The app needs Xcode 27 (macOS 27 SDK); SorvikCore builds with Xcode 26 too.
         run: |
           XCODE="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)"
           if [ -n "$XCODE" ]; then
             sudo xcode-select -s "$XCODE"
             echo "HAS_XCODE_27=1" >> "$GITHUB_ENV"
           else
-            echo "::notice::Xcode 27 isn't on this runner yet, so only MacScanCore is built and tested."
+            echo "::notice::Xcode 27 isn't on this runner yet, so only SorvikCore is built and tested."
           fi
           xcodebuild -version && swift --version
-      - name: Test MacScanCore
-        working-directory: Packages/MacScanCore
+      - name: Test SorvikCore
+        working-directory: Packages/SorvikCore
         # Skipped on CI only: timing checks that hosted runners are too slow for, and signer tests
         # that need a local keychain. They run locally with `swift test`.
         run: >
@@ -31,5 +31,5 @@ jobs:
       - name: Build app (universal, unsigned)
         if: env.HAS_XCODE_27 == '1'
         run: |
-          xcodebuild -project MacScan.xcodeproj -scheme MacScan -configuration Release \
+          xcodebuild -project Sorvik.xcodeproj -scheme Sorvik -configuration Release \
             -derivedDataPath build ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build

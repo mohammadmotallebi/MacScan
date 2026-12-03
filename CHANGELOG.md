@@ -1,6 +1,23 @@
 # Changelog
 
-All notable changes to MacScan are listed here. Versions follow [Semantic Versioning](https://semver.org).
+All notable changes to Sorvik (called MacScan up to 1.3) are listed here. Versions follow [Semantic Versioning](https://semver.org).
+
+## [1.4] - 2026-12-02
+
+### Changed
+- **MacScan is now Sorvik**, with a new icon. On first launch your settings, scan history, quarantine,
+  ClamAV database and VirusTotal key move over by themselves, the old background agents are replaced,
+  and the old MacScan app goes to the Trash. Coming from 1.3, download this version by hand once:
+  the in-app update can't switch to the new name.
+
+### New
+- **Archives** section (⇧⌘A): look inside, extract and create ZIP, 7z, tar, gz and more. Warns about
+  unsafe paths, zip bombs and apps inside. "Extract with Sorvik" and "Compress with Sorvik" in Finder's
+  right-click menu.
+- **Scan files inside an archive**: pick files and choose Scan Selected, or Scan Contents for the whole
+  archive. A temp copy is scanned, then deleted.
+- Password archives now show as a warning ("couldn't be checked inside") instead of clean.
+- Archives over the size limit show as "Too big to check" instead of a quiet skip, with Open in Archives.
 
 ## [1.3] - 2026-12-02
 
