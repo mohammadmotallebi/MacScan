@@ -541,6 +541,12 @@ public struct ArchiveExtractor: Sendable {
         let total = Double(max(1, only?.count ?? listing.entries.count))
         let counter = LineCounter()
         let env = tools.environment
+        // tools report per file (or not at all), so one big file would stall the bar; bytes on disk keep it moving
+        let bar = ProgressBar(progress)
+        let progress: @Sendable (Double) -> Void = { bar.report($0) }
+        let expected = listing.sizesKnown ? Self.expectedBytes(listing, only: only) : 0
+        let watcher = expected > 0 ? Self.watchBytes(in: staging, expected: expected, report: progress) : nil
+        defer { watcher?.cancel() }
         let result: ProcessResult
         switch format {
         case .gzip, .bzip2, .xz, .zstd:
@@ -566,6 +572,7 @@ public struct ArchiveExtractor: Sendable {
                 }
             }
         }
+        watcher?.cancel()
         try Self.check(result, format: format, usesSevenZip: usesSevenZip, staging: staging, picked: only != nil)
         progress(1)
 
@@ -639,6 +646,54 @@ public struct ArchiveExtractor: Sendable {
             if !fm.fileExists(atPath: candidate.path) { return candidate }
             n += 1
         }
+    }
+}
+
+extension ArchiveExtractor {
+    /// Bytes the picked entries (and everything inside picked folders) will take.
+    static func expectedBytes(_ listing: ArchiveListing, only: [String]?) -> Int64 {
+        guard let only else { return listing.expandedSize }
+        let picked = Set(only)
+        return listing.entries.reduce(0) { sum, entry in
+            guard entry.kind == .file else { return sum }
+            let inside = picked.contains(entry.path) || picked.contains { entry.path.hasPrefix($0 + "/") }
+            return inside ? sum + entry.size : sum
+        }
+    }
+
+    /// Checks how much has been written into `folder` a few times a second, until cancelled.
+    static func watchBytes(in folder: URL, expected: Int64, report: @escaping @Sendable (Double) -> Void) -> Task<Void, Never> {
+        Task.detached(priority: .utility) {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(300))
+                guard !Task.isCancelled else { return }
+                report(min(0.99, Double(bytesWritten(in: folder)) / Double(expected)))
+            }
+        }
+    }
+
+    static func bytesWritten(in folder: URL) -> Int64 {
+        guard let items = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.fileSizeKey]) else { return 0 }
+        var total: Int64 = 0
+        for case let url as URL in items {
+            total += Int64((try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
+        }
+        return total
+    }
+}
+
+/// Passes progress on, but never lets the bar go backwards when two sources report.
+final class ProgressBar: @unchecked Sendable {
+    private let lock = NSLock()
+    private var shown = 0.0
+    private let send: @Sendable (Double) -> Void
+    init(_ send: @escaping @Sendable (Double) -> Void) { self.send = send }
+    func report(_ value: Double) {
+        lock.lock()
+        guard value > shown else { lock.unlock(); return }
+        shown = value
+        lock.unlock()
+        send(value)
     }
 }
 

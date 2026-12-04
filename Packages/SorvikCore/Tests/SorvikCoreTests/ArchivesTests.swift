@@ -335,3 +335,35 @@ import Testing
         return ~crc
     }
 }
+
+@Suite struct ExtractProgressTests {
+    @Test func expectedBytesCountsPickedFilesAndFolders() {
+        func e(_ p: String, _ size: Int64, _ k: ArchiveEntry.Kind = .file) -> ArchiveEntry { ArchiveEntry(path: p, kind: k, size: size, executable: false) }
+        let listing = ArchiveListing(url: URL(fileURLWithPath: "/tmp/x.zip"), format: .zip, entries: [
+            e("a.txt", 10), e("docs", 0, .folder), e("docs/b.txt", 20), e("docs/c.txt", 30), e("docsy.txt", 40),
+        ], archiveSize: 50, encrypted: false, sizesKnown: true)
+        #expect(ArchiveExtractor.expectedBytes(listing, only: nil) == 100)
+        #expect(ArchiveExtractor.expectedBytes(listing, only: ["docs"]) == 50)
+        #expect(ArchiveExtractor.expectedBytes(listing, only: ["a.txt", "docs/c.txt"]) == 40)
+    }
+
+    @Test func barNeverGoesBack() {
+        final class Seen: @unchecked Sendable { var values: [Double] = [] }
+        let seen = Seen()
+        let bar = ProgressBar { seen.values.append($0) }
+        for value in [0.25, 0.4, 0.3, 0.25, 0.9, 1] { bar.report(value) }
+        #expect(seen.values == [0.25, 0.4, 0.9, 1])
+    }
+
+    @Test func movesWhileOneBigFileIsWritten() async throws {
+        let dir = try TempDir()
+        final class Seen: @unchecked Sendable { var values: [Double] = []; let lock = NSLock() }
+        let seen = Seen()
+        let watcher = ArchiveExtractor.watchBytes(in: dir.url, expected: 1000) { v in seen.lock.withLock { seen.values.append(v) } }
+        try await Task.sleep(for: .milliseconds(400))
+        try Data(count: 500).write(to: dir.url.appendingPathComponent("big"))
+        try await Task.sleep(for: .milliseconds(1500))
+        watcher.cancel()
+        #expect(seen.lock.withLock { seen.values.contains(0.5) })
+    }
+}
