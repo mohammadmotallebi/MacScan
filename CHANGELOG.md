@@ -2,6 +2,13 @@
 
 All notable changes to Sorvik (called MacScan up to 1.3) are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.4.1] - 2026-12-04
+
+### Fixed
+- The extract progress bar no longer stops at one spot while a big file comes out, and it now moves
+  for 7z and RAR files too.
+- Opening a disk image to install an app tries again when macOS says it's busy.
+
 ## [1.4] - 2026-12-02
 
 ### Changed
