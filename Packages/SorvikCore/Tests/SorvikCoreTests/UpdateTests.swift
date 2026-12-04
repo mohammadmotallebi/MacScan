@@ -75,17 +75,19 @@ import Testing
         return (dmg, release)
     }
 
-    func installer(apps: TempDir, trash: TempDir, work: TempDir, signatureOK: Bool = true) -> UpdateInstaller {
+    func installer(apps: TempDir, trash: TempDir, work: TempDir, signatureOK: Bool = true,
+                   resign: UpdateInstaller.Resign? = nil) -> UpdateInstaller {
         let workURL = work.url
         return UpdateInstaller(
             currentApp: apps.url.appendingPathComponent("Sorvik.app"), bundleID: "com.example.sorvik", currentVersion: AppVersion("1.1")!,
-            download: { url in
+            download: { url, _ in
                 // Stands in for the network: a copy that the updater may delete.
                 let copy = workURL.appendingPathComponent(UUID().uuidString + "." + url.pathExtension)
                 try FileManager.default.copyItem(at: url, to: copy)
                 return copy
             },
             verifySignature: { _ in signatureOK },
+            resign: resign,
             opener: InstallerOpener(tempRoot: work.url.appendingPathComponent("open")),
             installer: AppInstaller(destination: apps.url, trasher: FolderTrasher(folder: trash.url), admin: RecordingAdminRunner(), userTrash: trash.url))
     }
@@ -130,6 +132,48 @@ import Testing
         #expect(try FileManager.default.contentsOfDirectory(atPath: trash.url.path).isEmpty)
         #expect(try FileManager.default.contentsOfDirectory(atPath: work.url.path).filter { $0.hasSuffix(".zip") }.isEmpty, "downloads deleted")
         #expect(try FileManager.default.contentsOfDirectory(atPath: work.url.appendingPathComponent("open").path).isEmpty, "unpacked copies deleted")
+    }
+
+    @Test func reportsProgressUpToTheEnd() async throws {
+        let apps = try TempDir(), trash = try TempDir(), work = try TempDir(), dl = try TempDir()
+        try apps.makeApp("Sorvik")
+        let (_, release) = try makeRelease(in: dl, bundleID: "com.example.sorvik", version: "1.2")
+        final class Seen: @unchecked Sendable { let lock = NSLock(); var values: [Double] = [] }
+        let seen = Seen()
+        _ = try await installer(apps: apps, trash: trash, work: work).install(release) { _ in } progress: { v in
+            seen.lock.withLock { seen.values.append(v) }
+        }
+        let values = seen.lock.withLock { seen.values }
+        #expect(values.first == 0 && values.last == 1)
+        #expect(values == values.sorted(), "never goes back")
+    }
+
+    @Test func signsACopyBeforeInstalling() async throws {
+        let apps = try TempDir(), trash = try TempDir(), work = try TempDir(), dl = try TempDir()
+        let old = try apps.makeApp("Sorvik")
+        let (_, release) = try makeRelease(in: dl, bundleID: "com.example.sorvik", version: "1.2", diskImage: true)
+        final class Signed: @unchecked Sendable { var path: String? }
+        let signed = Signed()
+        let resign: UpdateInstaller.Resign = { app in
+            try Data("signed".utf8).write(to: app.appendingPathComponent("Contents/mark"))
+            signed.path = app.path
+        }
+        let target = try await installer(apps: apps, trash: trash, work: work, resign: resign).install(release)
+        #expect(version(of: target) == "1.2")
+        #expect(FileManager.default.fileExists(atPath: target.appendingPathComponent("Contents/mark").path), "the signed copy is what got installed")
+        #expect(signed.path.map { !FileManager.default.fileExists(atPath: $0) } == true, "the temp copy is deleted")
+        _ = old
+    }
+
+    @Test func failedSigningLeavesTheOldCopy() async throws {
+        let apps = try TempDir(), trash = try TempDir(), work = try TempDir(), dl = try TempDir()
+        let old = try apps.makeApp("Sorvik")
+        let (_, release) = try makeRelease(in: dl, bundleID: "com.example.sorvik", version: "1.2")
+        await #expect(throws: UpdateError.couldNotSign("no key")) {
+            try await installer(apps: apps, trash: trash, work: work, resign: { _ in throw UpdateError.couldNotSign("no key") }).install(release)
+        }
+        #expect(version(of: old) == nil && FileManager.default.fileExists(atPath: old.path))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: trash.url.path).isEmpty)
     }
 
     @Test func hashesFiles() throws {

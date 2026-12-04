@@ -36,6 +36,12 @@ struct UpdateSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             header(updates)
 
+            if case .installing = updates.status {
+                ProgressView(value: updates.progress)
+                    .progressViewStyle(.linear)
+                    .animation(.easeOut(duration: 0.2), value: updates.progress)
+            }
+
             if let release = updates.release, !isPlainStatus(updates.status) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
@@ -50,8 +56,13 @@ struct UpdateSheet: View {
                 .frame(maxHeight: 220)
                 .glassCard(radius: 12)
 
-                if updates.isDeveloperBuild {
-                    Label("This copy was built on this Mac, so Sorvik won't replace it. Get the new version from the release page.",
+                if updates.isDeveloperBuild && updates.canUpdateHere {
+                    Label("This copy is signed with your developer certificate. The update gets the same signature, so Full Disk Access stays on. macOS may ask once to let codesign use the certificate.",
+                          systemImage: "checkmark.shield.fill")
+                        .font(.callout).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if updates.isDeveloperBuild {
+                    Label("This copy was built on this Mac and its certificate isn't in your keychain, so Sorvik won't replace it. Get the new version from the release page.",
                           systemImage: "hammer.fill")
                         .font(.callout).foregroundStyle(.secondary)
                 } else {
@@ -67,7 +78,7 @@ struct UpdateSheet: View {
                     .foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if state.isScanning, updates.release != nil, !updates.isDeveloperBuild {
+            if state.isScanning, updates.release != nil, updates.canUpdateHere {
                 Label("Finish or cancel the scan first. Updating restarts Sorvik.", systemImage: "info.circle")
                     .font(.callout).foregroundStyle(.secondary)
             }
@@ -78,7 +89,7 @@ struct UpdateSheet: View {
                     set: { state.settings.checkForUpdates = $0 }))
                     .toggleStyle(.checkbox)
                     .font(.callout)
-                    .disabled(updates.isDeveloperBuild)
+                    .disabled(!updates.canUpdateHere)
                 Spacer()
                 buttons(updates)
             }
@@ -118,7 +129,7 @@ struct UpdateSheet: View {
             .keyboardShortcut(.cancelAction)
             .disabled(installing)
         if updates.release != nil {
-            if updates.isDeveloperBuild {
+            if !updates.canUpdateHere {
                 Button("Open Release Page") { updates.openReleasePage() }
                     .buttonStyle(.glassProminent)
             } else {
@@ -135,7 +146,7 @@ struct UpdateSheet: View {
 
     private func stepText(_ step: UpdateInstaller.Step) -> String {
         switch step {
-        case .downloading: "Downloading…"
+        case .downloading: "Downloading… \(min(100, Int(state.updates.progress / 0.8 * 100)))%"
         case .checking: "Checking the download…"
         case .installing: "Installing. Sorvik restarts when it's done."
         }

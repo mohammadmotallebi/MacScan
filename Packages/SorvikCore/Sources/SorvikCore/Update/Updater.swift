@@ -82,6 +82,7 @@ public enum UpdateError: Error, LocalizedError, Equatable {
     case wrongApp
     case notNewer
     case badSignature
+    case couldNotSign(String)
 
     public var errorDescription: String? {
         switch self {
@@ -93,6 +94,7 @@ public enum UpdateError: Error, LocalizedError, Equatable {
         case .wrongApp: "The download doesn't contain Sorvik, so nothing was installed."
         case .notNewer: "The download isn't newer than this copy, so nothing was installed."
         case .badSignature: "The app in the download is damaged (its signature is broken), so nothing was installed."
+        case .couldNotSign(let why): "Sorvik couldn't sign the new copy with your developer certificate, so nothing was installed. \(why)"
         }
     }
 }
@@ -141,8 +143,11 @@ public struct UpdateChecker: Sendable {
 
 /// Downloads a release, checks it and installs it over the current copy.
 public struct UpdateInstaller: Sendable {
-    public typealias Download = @Sendable (URL) async throws -> URL
+    /// Downloads to a file of its own and reports how far it got (0...1).
+    public typealias Download = @Sendable (URL, @escaping @Sendable (Double) -> Void) async throws -> URL
     public typealias VerifySignature = @Sendable (URL) async -> Bool
+    /// Signs the new copy in place, for copies that carry a developer certificate.
+    public typealias Resign = @Sendable (URL) async throws -> Void
     public enum Step: Sendable { case downloading, checking, installing }
 
     var currentApp: URL
@@ -152,12 +157,15 @@ public struct UpdateInstaller: Sendable {
     var verifySignature: VerifySignature
     var opener: InstallerOpener
     var installer: AppInstaller
+    var resign: Resign?
 
     public init(currentApp: URL, bundleID: String, currentVersion: AppVersion,
                 download: @escaping Download = UpdateInstaller.systemDownload,
                 verifySignature: @escaping VerifySignature = UpdateInstaller.systemVerify,
+                resign: Resign? = nil,
                 opener: InstallerOpener = InstallerOpener(),
                 installer: AppInstaller? = nil) {
+        self.resign = resign
         self.currentApp = currentApp
         self.bundleID = bundleID
         self.currentVersion = currentVersion
@@ -167,21 +175,38 @@ public struct UpdateInstaller: Sendable {
         self.installer = installer ?? AppInstaller(destination: currentApp.deletingLastPathComponent())
     }
 
-    public static let systemDownload: Download = { url in
-        let (file, response): (URL, URLResponse)
+    public static let systemDownload: Download = { url, progress in
+        let kept = FileManager.default.temporaryDirectory.appendingPathComponent("Sorvik-update-\(UUID().uuidString).dmg")
         do {
-            (file, response) = try await URLSession.shared.download(from: url)
+            let (bytes, response) = try await URLSession.shared.bytes(from: url)
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+                throw UpdateError.offline("The download failed (code \((response as? HTTPURLResponse)?.statusCode ?? 0)).")
+            }
+            let expected = response.expectedContentLength
+            FileManager.default.createFile(atPath: kept.path, contents: nil)
+            let handle = try FileHandle(forWritingTo: kept)
+            defer { try? handle.close() }
+            let chunk = 1 << 16
+            var buffer = Data(capacity: chunk)
+            var written: Int64 = 0
+            for try await byte in bytes {
+                buffer.append(byte)
+                guard buffer.count == chunk else { continue }
+                try handle.write(contentsOf: buffer)
+                written += Int64(chunk)
+                buffer.removeAll(keepingCapacity: true)
+                if expected > 0 { progress(min(1, Double(written) / Double(expected))) }
+            }
+            try handle.write(contentsOf: buffer)
+            progress(1)
+            return kept
+        } catch let error as UpdateError {
+            try? FileManager.default.removeItem(at: kept)
+            throw error
         } catch {
+            try? FileManager.default.removeItem(at: kept)
             throw UpdateError.offline(error.localizedDescription)
         }
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-            try? FileManager.default.removeItem(at: file)
-            throw UpdateError.offline("The download failed (code \((response as? HTTPURLResponse)?.statusCode ?? 0)).")
-        }
-        // URLSession deletes its file when this returns, so move it somewhere of our own.
-        let kept = FileManager.default.temporaryDirectory.appendingPathComponent("Sorvik-update-\(UUID().uuidString).dmg")
-        try FileManager.default.moveItem(at: file, to: kept)
-        return kept
     }
 
     public static let systemVerify: VerifySignature = { app in
@@ -189,18 +214,23 @@ public struct UpdateInstaller: Sendable {
     }
 
     /// Returns where the new copy went. Throws without touching the current copy when any check fails.
-    public func install(_ release: ReleaseInfo, step: @Sendable (Step) -> Void = { _ in }) async throws -> URL {
+    /// `progress` covers the whole update (0...1); downloading is most of it.
+    public func install(_ release: ReleaseInfo, step: @Sendable (Step) -> Void = { _ in },
+                        progress: @escaping @Sendable (Double) -> Void = { _ in }) async throws -> URL {
         guard let expected = release.sha256 else { throw UpdateError.noChecksum }
         step(.downloading)
-        let file = try await download(release.download)
+        progress(0)
+        let file = try await download(release.download) { progress($0 * 0.8) }
         defer { try? FileManager.default.removeItem(at: file) }
 
         step(.checking)
+        progress(0.82)
         guard try Self.sha256(of: file) == expected else { throw UpdateError.checksumMismatch }
         let opened = try await opener.open(file)
         do {
-            let target = try await checkAndInstall(opened, step: step)
+            let target = try await checkAndInstall(opened, step: step, progress: progress)
             await opener.close(opened)
+            progress(1)
             return target
         } catch {
             await opener.close(opened)
@@ -208,15 +238,32 @@ public struct UpdateInstaller: Sendable {
         }
     }
 
-    private func checkAndInstall(_ opened: OpenedInstaller, step: @Sendable (Step) -> Void) async throws -> URL {
+    private func checkAndInstall(_ opened: OpenedInstaller, step: @Sendable (Step) -> Void,
+                                 progress: @Sendable (Double) -> Void) async throws -> URL {
         guard let app = opened.apps.first(where: { AppInspector.info(of: $0)?["CFBundleIdentifier"] as? String == bundleID }) else {
             throw UpdateError.wrongApp
         }
         guard let text = AppInspector.info(of: app)?["CFBundleShortVersionString"] as? String,
               let version = AppVersion(text), version > currentVersion else { throw UpdateError.notNewer }
         guard await verifySignature(app) else { throw UpdateError.badSignature }
+        progress(0.86)
+
+        var source = app
+        var signedCopy: URL?
+        defer { if let signedCopy { try? FileManager.default.removeItem(at: signedCopy) } }
+        if let resign {
+            // the download may be a read-only disk image, so sign a copy
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Sorvik-update-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            signedCopy = folder
+            source = folder.appendingPathComponent(app.lastPathComponent)
+            try FileManager.default.copyItem(at: app, to: source)
+            try await resign(source)
+            guard await verifySignature(source) else { throw UpdateError.couldNotSign("The signed copy didn't check out.") }
+        }
         step(.installing)
-        return try await installer.install(app)
+        progress(0.92)
+        return try await installer.install(source)
     }
 
     static func sha256(of file: URL) throws -> String {
@@ -230,15 +277,43 @@ public struct UpdateInstaller: Sendable {
 
 /// How this running copy is signed.
 public enum SelfSignature {
-    /// The Team ID of the running app, or nil for ad-hoc and unsigned builds (like the public releases).
-    public static func teamID() -> String? {
+    /// For a copy signed with a developer certificate: signs updates with that same certificate, so macOS
+    /// sees the same app and keeps its Full Disk Access. Nil for public builds, or when the certificate
+    /// isn't in this Mac's keychain.
+    public static func resigner() async -> UpdateInstaller.Resign? {
+        guard teamID() != nil, let hash = leafCertificateSHA1(),
+              let identities = await SecurityPosture.systemRunner("/usr/bin/security", ["find-identity", "-v", "-p", "codesigning"]),
+              identities.text.uppercased().contains(hash) else { return nil }
+        return { app in
+            let result = await SecurityPosture.systemRunner("/usr/bin/codesign", [
+                "--force", "--deep", "--sign", hash, "--options", "runtime", "--preserve-metadata=entitlements", "--timestamp=none", app.path,
+            ])
+            guard result?.exitCode == 0 else {
+                throw UpdateError.couldNotSign(result?.text.trimmingCharacters(in: .whitespacesAndNewlines) ?? "")
+            }
+        }
+    }
+
+    /// SHA-1 of this copy's signing certificate, the way `codesign --sign` and `security` name it.
+    static func leafCertificateSHA1() -> String? {
+        guard let info = signingInfo(),
+              let leaf = (info[kSecCodeInfoCertificates as String] as? [SecCertificate])?.first else { return nil }
+        let data = SecCertificateCopyData(leaf) as Data
+        return Insecure.SHA1.hash(data: data).map { String(format: "%02X", $0) }.joined()
+    }
+
+    static func signingInfo() -> [String: Any]? {
         var code: SecCode?
         guard SecCodeCopySelf([], &code) == errSecSuccess, let code else { return nil }
         var staticCode: SecStaticCode?
         guard SecCodeCopyStaticCode(code, [], &staticCode) == errSecSuccess, let staticCode else { return nil }
         var info: CFDictionary?
-        guard SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess,
-              let dict = info as? [String: Any] else { return nil }
-        return dict[kSecCodeInfoTeamIdentifier as String] as? String
+        guard SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &info) == errSecSuccess else { return nil }
+        return info as? [String: Any]
+    }
+
+    /// The Team ID of the running app, or nil for ad-hoc and unsigned builds (like the public releases).
+    public static func teamID() -> String? {
+        signingInfo()?[kSecCodeInfoTeamIdentifier as String] as? String
     }
 }

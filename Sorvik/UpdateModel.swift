@@ -23,15 +23,20 @@ final class UpdateModel {
     var bannerDismissed = false
 
     let currentVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
-    /// Built on this Mac with a developer team (not a public release). Sorvik doesn't replace these.
+    /// Built on this Mac with a developer team (not a public release).
     let isDeveloperBuild = SelfSignature.teamID() != nil
+    /// For developer builds: signs updates with the same certificate. Nil means this copy can't update itself.
+    @ObservationIgnored private var resign: UpdateInstaller.Resign?
+    private(set) var canUpdateHere = SelfSignature.teamID() == nil
+    /// How far the update is, 0...1, while installing.
+    private(set) var progress: Double = 0
 
     @ObservationIgnored private var timer: Timer?
     private let defaults = UserDefaults.standard
     private let lastCheckKey = "Sorvik.Update.lastCheck"
     private let notifiedKey = "Sorvik.Update.notifiedVersion"
 
-    var showBanner: Bool { release != nil && !bannerDismissed && !isDeveloperBuild }
+    var showBanner: Bool { release != nil && !bannerDismissed && canUpdateHere }
 
     var isBusy: Bool {
         switch status {
@@ -44,12 +49,18 @@ final class UpdateModel {
     func startAutomaticChecks(enabled: Bool) {
         timer?.invalidate()
         timer = nil
-        if isDeveloperBuild { FileLogger.shared.info("Update checks: off for this copy (built on this Mac)") }
-        guard enabled, !isDeveloperBuild else { return }
-        timer = Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.checkIfDue() }
-        }
         Task {
+            if isDeveloperBuild && resign == nil {
+                resign = await SelfSignature.resigner()
+                canUpdateHere = resign != nil
+                FileLogger.shared.info(canUpdateHere
+                    ? "Updates for this copy get signed with its developer certificate"
+                    : "Update checks: off for this copy (built on this Mac, its certificate isn't in the keychain)")
+            }
+            guard enabled, canUpdateHere, timer == nil else { return }
+            timer = Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { [weak self] _ in
+                Task { @MainActor in self?.checkIfDue() }
+            }
             try? await Task.sleep(for: .seconds(15))
             checkIfDue()
         }
@@ -102,12 +113,16 @@ final class UpdateModel {
             return
         }
         status = .installing(.downloading, release)
+        progress = 0
         FileLogger.shared.info("Installing update \(release.version)")
         Task {
             do {
-                let installer = UpdateInstaller(currentApp: app, bundleID: Bundle.main.bundleIdentifier ?? "com.local.Sorvik", currentVersion: current)
+                let installer = UpdateInstaller(currentApp: app, bundleID: Bundle.main.bundleIdentifier ?? "com.local.Sorvik",
+                                                currentVersion: current, resign: resign)
                 let target = try await installer.install(release) { step in
                     Task { @MainActor [weak self] in self?.status = .installing(step, release) }
+                } progress: { value in
+                    Task { @MainActor [weak self] in if let self, value > self.progress { self.progress = value } }
                 }
                 FileLogger.shared.info("Update \(release.version) installed at \(target.path), restarting")
                 relaunch(target)

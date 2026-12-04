@@ -251,7 +251,7 @@ private struct SidebarFooter: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            if let release = state.updates.release, !state.updates.isDeveloperBuild {
+            if let release = state.updates.release, state.updates.canUpdateHere {
                 Button {
                     state.updates.showSheet = true
                 } label: {

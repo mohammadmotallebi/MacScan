@@ -106,8 +106,8 @@ struct GeneralSettingsView: View {
             }
             Section {
                 Toggle("Check for updates automatically", isOn: $state.settings.checkForUpdates)
-                    .disabled(state.updates.isDeveloperBuild)
-                SettingsHint(state.updates.isDeveloperBuild
+                    .disabled(!state.updates.canUpdateHere)
+                SettingsHint(!state.updates.canUpdateHere
                     ? "This copy was built on this Mac, so it doesn't look for updates by itself. Check for Updates still shows what's new."
                     : "Once a day Sorvik asks GitHub if there's a new version. Nothing about your Mac is sent. You choose when to install.")
                 LabeledContent("Version \(state.updates.currentVersion)") {
