@@ -150,6 +150,17 @@ final class UpdateModel {
             status = .failed("The update is installed. Quit and open Sorvik again to use it.")
             return
         }
-        NSApp.terminate(nil)
+        // macOS cancels quitting while a window has a sheet open, so close the update sheet first
+        showSheet = false
+        Task { @MainActor in
+            for _ in 0..<20 where NSApp.windows.contains(where: { $0.attachedSheet != nil }) {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
+            NSApp.terminate(nil)
+            // still running means the quit was cancelled; the new copy is already in place, so just go
+            try? await Task.sleep(for: .seconds(3))
+            FileLogger.shared.info("Quit was cancelled after the update, exiting")
+            exit(0)
+        }
     }
 }
