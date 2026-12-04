@@ -111,16 +111,21 @@ struct FakeProcessList: ProcessListing {
     @Test func systemListSeesARealProcessAndItsDeletedFile() async throws {
         let dir = try TempDir()
         let tool = try dir.copy("/bin/sleep", to: "sleeper")
-        try shell("/usr/bin/codesign", ["--force", "--sign", "-", tool.path])
+        try #require(try shell("/usr/bin/codesign", ["--force", "--sign", "-", tool.path]) == 0, "codesign failed")
         let process = Process()
         process.executableURL = tool
         process.arguments = ["30"]
         try process.run()
         defer { process.terminate() }
-        try await Task.sleep(for: .milliseconds(300))
-        try #require(process.isRunning, "an ad-hoc signed copy of /bin/sleep should run")
-
-        let running = try #require(SystemProcessList().runningProcesses().first { $0.pid == process.processIdentifier })
+        // slow machines can take a while before the new process shows up in the list
+        var found: LiveProcess?
+        for _ in 0..<50 where process.isRunning {
+            found = SystemProcessList().runningProcesses().first { $0.pid == process.processIdentifier && $0.name == "sleeper" }
+            if found != nil { break }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        try #require(process.isRunning, "the sleeper copy stopped (status \(process.terminationStatus))")
+        let running = try #require(found)
         #expect(running.path == tool.path)
         #expect(running.uid == getuid())
         #expect(running.parentPID == getpid())
