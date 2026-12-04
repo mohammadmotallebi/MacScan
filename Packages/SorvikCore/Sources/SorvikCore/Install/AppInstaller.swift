@@ -85,7 +85,12 @@ public struct InstallerOpener: Sendable {
             opened.mountPoint = mount
             // `yes` answers the license agreement some disk images show. Nothing on the image is opened or run.
             let script = "yes | /usr/bin/hdiutil attach -nobrowse -readonly -noautoopen -mountpoint \"$1\" \"$2\" > /dev/null"
-            let result = await run("/bin/sh", ["-c", script, "sh", mount.path, url.path])
+            var result = await run("/bin/sh", ["-c", script, "sh", mount.path, url.path])
+            // hdiutil sometimes fails with "Resource temporarily unavailable" when busy; it works on a retry.
+            for _ in 0..<2 where result?.exitCode != 0 && result?.text.contains("temporarily unavailable") == true {
+                try? await Task.sleep(for: .seconds(1))
+                result = await run("/bin/sh", ["-c", script, "sh", mount.path, url.path])
+            }
             guard result?.exitCode == 0 else {
                 try? fm.removeItem(at: mount)
                 throw InstallError.couldNotOpen(result?.text.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty ?? "hdiutil failed")

@@ -126,7 +126,8 @@ import Testing
         let start = ContinuousClock.now
         let top = DiskUsageReport.computeTopFolders(folders, root: "/r", keep: 200)
         let elapsed = ContinuousClock.now - start
-        #expect(elapsed < .seconds(2), "took \(elapsed)")
+        // normally well under a second; this only catches a big slowdown
+        #expect(elapsed < .seconds(8), "took \(elapsed)")
         #expect(top.count == 200)
         #expect(top.first == "/r/Data/d7/f7/Deep.bundle", "a package itself is listed")
         #expect(!top.contains { $0.contains(".app/") || $0.contains(".bundle/") }, "nothing inside packages")

@@ -36,7 +36,10 @@ import Testing
         let zip = dir.url.appendingPathComponent("Demo.zip")
         try shell("/usr/bin/ditto", ["-c", "-k", "--keepParent", src.url.appendingPathComponent("Demo.app").path, zip.path])
         let dmg = dir.url.appendingPathComponent("Demo.dmg")
-        try shell("/usr/bin/hdiutil", ["create", "-quiet", "-srcfolder", src.url.path, "-volname", "Demo", "-format", "UDZO", dmg.path])
+        // hdiutil can fail for a moment when the machine is busy, so try a few times.
+        for _ in 0..<3 where try shell("/usr/bin/hdiutil", ["create", "-quiet", "-ov", "-srcfolder", src.url.path, "-volname", "Demo", "-format", "UDZO", dmg.path]) != 0 {
+            try await Task.sleep(for: .seconds(1))
+        }
 
         let opener = InstallerOpener(tempRoot: dir.url.appendingPathComponent("work"))
         let fromZip = try await opener.open(zip)

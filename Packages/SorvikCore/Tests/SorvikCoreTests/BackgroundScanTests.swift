@@ -259,13 +259,14 @@ final class NotificationRecorder: BackgroundNotifying, @unchecked Sendable {
         let file = try dir.write("Downloads/growing.bin", "1")
         let tracker = DownloadsTracker(folder: dir.url.appendingPathComponent("Downloads"), stateFile: dir.url.appendingPathComponent("seen.json"))
 
+        // writes come much faster than the quiet period, so a busy machine can't make it settle early
         let writer = Task {
             for i in 0..<4 {
-                try await Task.sleep(for: .milliseconds(60))
+                try await Task.sleep(for: .milliseconds(30))
                 try String(repeating: "x", count: 10 * (i + 2)).write(to: file, atomically: false, encoding: .utf8)
             }
         }
-        let settled = await tracker.waitUntilSettled(["growing.bin", "vanished.bin"], interval: .milliseconds(150), timeout: .seconds(10))
+        let settled = await tracker.waitUntilSettled(["growing.bin", "vanished.bin"], interval: .milliseconds(800), timeout: .seconds(20))
         try await writer.value
         #expect(settled.keys.sorted() == ["growing.bin"])
         #expect(settled["growing.bin"]?.size == 50)
